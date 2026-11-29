@@ -4,6 +4,8 @@ from datetime import datetime,timezone
 from pathlib import Path
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
+from html import escape
 
 ROOT=Path(__file__).parent
 DATA=ROOT/'data'; DATA.mkdir(exist_ok=True)
@@ -268,6 +270,218 @@ def display_round(d, person=None):
     )
 
 
+def tournament_bracket(d, person=None):
+    lookup = game_map(d)
+    picks = d['picks'].get(person, {}) if person else {}
+
+    card_width = 210
+    card_height = 76
+    column_gap = 45
+    row_gap = 20
+    top = 65
+    left = 20
+
+    positions = {}
+    connectors = []
+    cards = []
+    headings = []
+
+    # Determine the teams in each matchup
+    def matchup(g):
+        teams = [
+            t for t in (g['team1'], g['team2']) if t
+        ]
+
+        for feeder_id in g['feeders']:
+            if person:
+                team = picks.get(feeder_id, '')
+            else:
+                team = lookup[feeder_id]['winner']
+
+            teams.append(team or 'TBD')
+
+        while len(teams) < 2:
+            teams.append('TBD')
+
+        return teams[:2]
+
+    # Position each game in its round
+    for r in range(1, 7):
+        games = [
+            g for g in d['games'] if g['round'] == r
+        ]
+
+        x = left + (r - 1) * (card_width + column_gap)
+
+        headings.append(f'''
+            <text x="{x + card_width / 2}" y="25"
+                  fill="#ffffff" font-size="16"
+                  font-weight="bold" text-anchor="middle">
+                {ROUND[r - 1]}
+            </text>
+            <text x="{x + card_width / 2}" y="44"
+                  fill="#94a3b8" font-size="12"
+                  text-anchor="middle">
+                {points(r)} points
+            </text>
+        ''')
+
+        for i, g in enumerate(games):
+            feeders = g['feeders']
+
+            if not feeders:
+                y = top + i * (card_height + row_gap)
+            else:
+                y = sum(
+                    positions[f][1] for f in feeders
+                ) / len(feeders)
+
+            positions[g['id']] = (x, y)
+
+    # Draw connections between games
+    for g in d['games']:
+        x, y = positions[g['id']]
+
+        for feeder_id in g['feeders']:
+            fx, fy = positions[feeder_id]
+
+            start_x = fx + card_width
+            start_y = fy + card_height / 2
+            end_x = x
+            end_y = y + card_height / 2
+            middle_x = (start_x + end_x) / 2
+
+            connectors.append(f'''
+                <path
+                    d="M {start_x} {start_y}
+                       H {middle_x}
+                       V {end_y}
+                       H {end_x}"
+                    fill="none"
+                    stroke="#64748b"
+                    stroke-width="1.5"
+                />
+            ''')
+
+    # Draw the matchup cards
+    for g in d['games']:
+        x, y = positions[g['id']]
+        teams = matchup(g)
+
+        winner = g['winner']
+        pick = picks.get(g['id'], '') if person else winner
+
+        border_color = '#475569'
+
+        if person:
+            pick_status = status(g, pick, lookup)
+
+            if pick_status.startswith('✅'):
+                border_color = '#19bb91'
+            elif pick_status.startswith('❌'):
+                border_color = '#f07079'
+            elif pick:
+                border_color = '#4c90e8'
+
+        elif winner:
+            border_color = '#19bb91'
+
+        cards.append(f'''
+            <rect x="{x}" y="{y}"
+                  width="{card_width}"
+                  height="{card_height}"
+                  rx="6"
+                  fill="#192943"
+                  stroke="#35465e"/>
+
+            <rect x="{x}" y="{y}"
+                  width="5" height="{card_height}"
+                  rx="2"
+                  fill="{border_color}"/>
+
+            <text x="{x + 13}" y="{y + 13}"
+                  fill="#94a3b8" font-size="10">
+                {escape(g['id'])}
+            </text>
+        ''')
+
+        # Draw both teams
+        for i, team in enumerate(teams):
+            text_y = y + 31 + i * 22
+
+            selected = team == pick and team != 'TBD'
+
+            if selected:
+                text_color = border_color
+                weight = 'bold'
+                marker = '● '
+            else:
+                text_color = '#ffffff'
+                weight = 'normal'
+                marker = ''
+
+            if team == 'TBD':
+                text_color = '#94a3b8'
+
+            cards.append(f'''
+                <text x="{x + 13}" y="{text_y}"
+                      fill="{text_color}"
+                      font-size="13"
+                      font-weight="{weight}">
+                    {escape(marker + team)}
+                </text>
+            ''')
+
+        cards.append(f'''
+            <line x1="{x + 12}" y1="{y + 38}"
+                  x2="{x + card_width - 12}" y2="{y + 38}"
+                  stroke="#35465e"/>
+        ''')
+
+        # Show actual winner on participant brackets
+        if person:
+            result = f"Actual: {winner or 'Pending'}"
+        else:
+            result = f"Winner: {winner or 'Pending'}"
+
+        cards.append(f'''
+            <text x="{x + 13}" y="{y + 68}"
+                  fill="#cbd5e1" font-size="10">
+                {escape(result)}
+            </text>
+        ''')
+
+    width = left * 2 + 6 * card_width + 5 * column_gap
+
+    height = int(
+        max(y for x, y in positions.values())
+        + card_height + 30
+    )
+
+    html = f'''
+        <div style="
+            background:#0c1525;
+            overflow:auto;
+            width:100%;
+            height:780px;
+            border:1px solid #35465e;
+            border-radius:8px;
+        ">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="{width}"
+                 height="{height}"
+                 style="font-family:Arial,sans-serif;">
+
+                {''.join(headings)}
+                {''.join(connectors)}
+                {''.join(cards)}
+
+            </svg>
+        </div>
+    '''
+
+    components.html(html, height=800, scrolling=False)
+
 
 def graphic(d, person):
     picks = d['picks'].get(person, {})
@@ -346,11 +560,34 @@ elif page=='Leaderboard':
     st.bar_chart(board.set_index('Participant')['Points'])
     st.caption('A pick earns points only when the corresponding actual game has a recorded winner. Missing picks earn zero until entered.')
 
-elif page=='Actual Bracket':
+elif page == 'Actual Bracket':
     st.title(f'🌐 {gender}’s Actual Bracket')
-    st.link_button('Open NCAA tournament page',NCAA[gender])
-    display_round(d)
-    st.caption('Results are maintained by the organizer. Future matchups are determined from completed feeder games.')
+
+    st.link_button(
+        'Go to NCAA home page',
+        NCAA[gender]
+    )
+
+    bracket_tab, table_tab = st.tabs([
+        'Tournament Bracket',
+        'Results Table'
+    ])
+
+    with bracket_tab:
+        st.caption(
+            'Green = confirmed winner · '
+            'Scroll horizontally to view later rounds.'
+        )
+        tournament_bracket(d)
+
+    with table_tab:
+        display_round(d)
+
+    st.caption(
+        'Results are maintained by the organizer. '
+        'Future matchups update automatically.'
+    )
+
 
 elif page=='Participant Picks':
     st.title('👥 Participant Brackets')
@@ -361,12 +598,32 @@ elif page=='Participant Picks':
     b.metric('Correct picks',int(row['Correct']))
     c.metric('Predictions entered',f"{int(row['Picks entered'])}/{len(d['games'])}")
     pdf_view(person,gender)
-    tab_names=['Visual comparison'] + (['Edit predictions'] if EDITOR_MODE else []) + ['All picks table']
-    tabs=st.tabs(tab_names)
-    tab1= tabs[0]
-    tab2= tabs[1] if EDITOR_MODE else None
-    tab3= tabs[-1]
-    with tab1:graphic(d,person)
+    tab_names = [
+        'Tournament Bracket',
+        'Visual comparison'
+    ] + (
+        ['Edit predictions'] if EDITOR_MODE else []
+    ) + ['All picks table']
+
+    tabs = st.tabs(tab_names)
+
+    bracket_tab = tabs[0]
+    tab1 = tabs[1]
+    tab2 = tabs[2] if EDITOR_MODE else None
+    tab3 = tabs[-1]
+
+    with bracket_tab:
+        st.caption(
+            'Green = correct · '
+            'Red = incorrect or eliminated · '
+            'Blue = still possible'
+        )
+        tournament_bracket(d, person)
+
+    with tab1:
+        graphic(d, person)
+
+
     if EDITOR_MODE:
         with tab2:
             # st.info('Use the original PDF to transcribe each round. Earlier-round predictions determine which teams are available in later rounds. Saved picks are preserved when the app restarts.')
