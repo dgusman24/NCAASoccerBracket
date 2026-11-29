@@ -138,14 +138,63 @@ def pick_candidates(g,lookup,picks):
         if team and team not in out:out.append(team)
     return out
 
+
+def possible_teams(g, lookup):
+    # A completed game can only advance its actual winner
+    if g['winner']:
+        return {g['winner']}
+
+    teams = {
+        team for team in (g['team1'], g['team2'])
+        if team
+    }
+
+    # Check which teams can still advance from feeder games
+    for feeder_id in g['feeders']:
+        teams.update(possible_teams(lookup[feeder_id], lookup))
+
+    return teams
+
+
 def score_table(d):
-    rows=[]
+    rows = []
+    lookup = game_map(d)
+
     for person in d['participants']:
-        picks=d['picks'].get(person,{})
-        correct=sum(bool(g['winner']) and picks.get(g['id'])==g['winner'] for g in d['games'])
-        score=sum(points(g['round']) for g in d['games'] if g['winner'] and picks.get(g['id'])==g['winner'])
-        rows.append({'Participant':person,'Points':score,'Correct':correct,'Picks entered':sum(bool(v) for v in picks.values())})
-    return pd.DataFrame(rows).sort_values(['Points','Correct','Participant'],ascending=[False,False,True]).reset_index(drop=True)
+        picks = d['picks'].get(person, {})
+
+        correct = 0
+        score = 0
+        remaining = 0
+
+        for g in d['games']:
+            pick = picks.get(g['id'], '')
+
+            if not pick:
+                continue
+
+            if g['winner']:
+                if pick == g['winner']:
+                    correct += 1
+                    score += points(g['round'])
+
+            elif pick in possible_teams(g, lookup):
+                remaining += points(g['round'])
+
+        rows.append({
+            'Participant': person,
+            'Points': score,
+            'Points remaining': remaining,
+            'Max possible score': score + remaining,
+            'Correct': correct,
+            'Picks entered': sum(bool(v) for v in picks.values())
+        })
+
+    return pd.DataFrame(rows).sort_values(
+        ['Points', 'Correct', 'Participant'],
+        ascending=[False, False, True]
+    ).reset_index(drop=True)
+
 
 def pdf_view(person,gender):
     path=PDFS/f'{person}_{gender.lower()}_bracket.pdf'
@@ -153,17 +202,18 @@ def pdf_view(person,gender):
         st.download_button('📄 Download original submitted PDF',path.read_bytes(),file_name=path.name,mime='application/pdf')
     # else:st.warning('Original PDF not found')
 
-def status(g,p):
-    if not p:return 'Not entered'
-    if not g['winner']:return '⏳ Awaiting result'
-    return '✅ Correct' if g['winner']==p else '❌ Incorrect'
 
-# def display_round(d,person=None):
-#     picks=d['picks'].get(person,{}) if person else {}
-#     rows=[]
-#     for g in d['games']:
-#         rows.append({'Round':ROUND[g['round']-1],'Game':g['id'],'Match':f"{g['team1'] or 'TBD'} vs {g['team2'] or 'TBD'}",'Actual winner':g['winner'] or 'Pending',**({'Prediction':picks.get(g['id'],'—'),'Status':status(g,picks.get(g['id']))} if person else {})})
-#     st.dataframe(pd.DataFrame(rows),hide_index=True,use_container_width=True,height=540)
+def status(g, p, lookup):
+    if not p:
+        return 'Not entered'
+
+    if g['winner']:
+        return '✅ Correct' if g['winner'] == p else '❌ Incorrect'
+
+    if p not in possible_teams(g, lookup):
+        return '❌ Incorrect — Eliminated'
+
+    return '⏳ Awaiting result'
 
 
 def display_round(d, person=None):
@@ -205,7 +255,8 @@ def display_round(d, person=None):
             'Actual winner': g['winner'] or 'Pending',
             **({
                 'Prediction': picks.get(g['id'], '—'),
-                'Status': status(g, picks.get(g['id']))
+                # 'Status': status(g, picks.get(g['id']))
+                'Status': status(g, picks.get(g['id']), lookup)
             } if person else {})
         })
 
@@ -217,17 +268,57 @@ def display_round(d, person=None):
     )
 
 
-def graphic(d,person):
-    picks=d['picks'].get(person,{})
-    st.caption('Green = correct · Red = incorrect · Blue = pending · Gray = not yet transcribed')
-    for r in range(1,7):
-        with st.expander(f'{ROUND[r-1]} — {points(r)} points per correct pick',expanded=r==6):
-            games=[g for g in d['games'] if g['round']==r]
-            cols=st.columns(2 if len(games)>1 else 1)
-            for i,g in enumerate(games):
-                pick=picks.get(g['id'],'')
-                color='#19bb91' if g['winner'] and pick==g['winner'] else '#f07079' if g['winner'] and pick else '#4c90e8' if pick else "#ffffff"
-                cols[i%len(cols)].markdown(f'''<div style="background:#192943;color:#ffffff;border-left:5px solid {color};padding:11px;margin:6px 0;border-radius:8px"><small>{g['id']} · {g['region']}</small><br><b>{pick or 'Pick not entered'}</b><br><small>Actual: {g['winner'] or 'Pending'} · {status(g,pick)}</small></div>''',unsafe_allow_html=True)
+
+def graphic(d, person):
+    picks = d['picks'].get(person, {})
+    lookup = game_map(d)
+
+    st.caption(
+        'Green = correct · Red = incorrect or eliminated · '
+        'Blue = pending · White = not entered'
+    )
+
+    for r in range(1, 7):
+        with st.expander(
+            f'{ROUND[r-1]} — {points(r)} points per correct pick',
+            expanded=r == 6
+        ):
+            games = [g for g in d['games'] if g['round'] == r]
+            cols = st.columns(2 if len(games) > 1 else 1)
+
+            for i, g in enumerate(games):
+                pick = picks.get(g['id'], '')
+                pick_status = status(g, pick, lookup)
+
+                if not pick:
+                    color = '#ffffff'
+                elif pick_status.startswith('✅'):
+                    color = '#19bb91'
+                elif pick_status.startswith('❌'):
+                    color = '#f07079'
+                else:
+                    color = '#4c90e8'
+
+                cols[i % len(cols)].markdown(
+                    f'''
+                    <div style="
+                        background:#192943;
+                        color:#ffffff;
+                        border-left:5px solid {color};
+                        padding:11px;
+                        margin:6px 0;
+                        border-radius:8px">
+                        <small>{g['id']} · {g['region']}</small><br>
+                        <b>{pick or 'Pick not entered'}</b><br>
+                        <small>
+                            Actual: {g['winner'] or 'Pending'}
+                            · {pick_status}
+                        </small>
+                    </div>
+                    ''',
+                    unsafe_allow_html=True
+                )
+
 
 st.sidebar.title('⚽ College Cup Pick’em')
 gender=st.sidebar.radio('Tournament',['Men','Women'],horizontal=True)
