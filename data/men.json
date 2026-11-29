@@ -374,7 +374,7 @@
       "region": "Quadrant 2",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "Marshall",
       "feeders": [
         "R2-2-3",
         "R2-2-4"
@@ -422,7 +422,7 @@
       "region": "Quadrant 4",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "SMU",
       "feeders": [
         "R2-4-3",
         "R2-4-4"
@@ -907,6 +907,6 @@
       "R5-2-1": "Washington"
     }
   },
-  "updated_at": "2026-11-29T01:03:56+00:00",
+  "updated_at": "2026-11-29T04:44:09+00:00",
   "champions_transcribed": true
 }
