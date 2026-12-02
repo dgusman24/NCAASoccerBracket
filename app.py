@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 from html import escape
+import redemption
 
 ROOT=Path(__file__).parent
 DATA=ROOT/'data'; DATA.mkdir(exist_ok=True)
@@ -218,7 +219,7 @@ def status(g, p, lookup):
     return '⏳ Awaiting result'
 
 
-def display_round(d, person=None):
+def display_round(d, person=None, round_names=ROUND):
     picks = d['picks'].get(person, {}) if person else {}
     lookup = game_map(d)
 
@@ -251,7 +252,7 @@ def display_round(d, person=None):
 
     for g in d['games']:
         rows.append({
-            'Round': ROUND[g['round'] - 1],
+            'Round': round_names[g['round'] - 1],
             'Game': g['id'],
             'Match': get_matchup(g),
             'Actual winner': g['winner'] or 'Pending',
@@ -270,7 +271,7 @@ def display_round(d, person=None):
     )
 
 
-def tournament_bracket(d, person=None):
+def tournament_bracket(d, person=None, round_names=ROUND):
     lookup = game_map(d)
     picks = d['picks'].get(person, {}) if person else {}
 
@@ -306,7 +307,7 @@ def tournament_bracket(d, person=None):
         return teams[:2]
 
     # Position each game in its round
-    for r in range(1, 7):
+    for r in range(1, len(round_names)+1):
         games = [
             g for g in d['games'] if g['round'] == r
         ]
@@ -317,7 +318,7 @@ def tournament_bracket(d, person=None):
             <text x="{x + card_width / 2}" y="25"
                   fill="#ffffff" font-size="16"
                   font-weight="bold" text-anchor="middle">
-                {ROUND[r - 1]}
+                {round_names[r - 1]}
             </text>
             <text x="{x + card_width / 2}" y="44"
                   fill="#94a3b8" font-size="12"
@@ -451,7 +452,7 @@ def tournament_bracket(d, person=None):
             </text>
         ''')
 
-    width = left * 2 + 6 * card_width + 5 * column_gap
+    width = left * 2 + len(round_names) * card_width + (len(round_names)-1) * column_gap
 
     height = int(
         max(y for x, y in positions.values())
@@ -463,7 +464,7 @@ def tournament_bracket(d, person=None):
             background:#0c1525;
             overflow:auto;
             width:100%;
-            height:780px;
+            height:{min(height+10,780)}px;
             border:1px solid #35465e;
             border-radius:8px;
         ">
@@ -480,7 +481,7 @@ def tournament_bracket(d, person=None):
         </div>
     '''
 
-    components.html(html, height=800, scrolling=False)
+    components.html(html, height=min(height+30,800), scrolling=False)
 
 
 def graphic(d, person):
@@ -537,11 +538,11 @@ def graphic(d, person):
 st.sidebar.title('⚽ College Cup Pick’em')
 gender=st.sidebar.radio('Tournament',['Men','Women'],horizontal=True)
 d=load(gender)
-pages=['Home','Leaderboard','Actual Bracket','Participant Picks']
+pages=['Home','Leaderboard','Actual Bracket','Participant Picks','Submit Redemption Picks','Redemption Leaderboard','View Redemption Brackets']
 if EDITOR_MODE:
-    pages.append('Admin / Enter Results')
+    pages.extend(['Admin / Enter Results','Redemption Settings'])
 page=st.sidebar.radio('Navigate',pages)
-st.sidebar.caption('2026 NCAA Division I Soccer · ' + ('Local editor' if EDITOR_MODE else 'Read-only leaderboard'))
+st.sidebar.caption('2026 NCAA Division I Soccer · ' + ('Local editor' if EDITOR_MODE else 'Original brackets read-only'))
 if page=='Home':
     st.title('⚽ 2026 College Cup Pick’em')
     st.subheader(f'{gender}’s Tournament')
@@ -645,6 +646,12 @@ elif page=='Participant Picks':
                     save(gender,d);st.success('Predictions saved');st.rerun()
             st.caption('For a complete, consistent bracket, enter round 1 first, then continue in order. The championship pick was transcribed from the submitted PDF.')
     with tab3:display_round(d,person)
+
+elif page=='Redemption Settings' and EDITOR_MODE:
+    redemption.settings_page(gender)
+
+elif page in ['Submit Redemption Picks','Redemption Leaderboard','View Redemption Brackets']:
+    redemption.render(page,gender,d,score_table,tournament_bracket,display_round)
 
 elif page=='Admin / Enter Results' and EDITOR_MODE:
     st.title('⚙️ Admin / Enter Results')
