@@ -37,7 +37,7 @@
     "R2-1-3": "Oregon",
     "R2-1-4": "Penn St.",
     "R2-2-1": "Kentucky",
-    "R2-2-2": "Baylor",
+    "R2-2-2": "Purdue",
     "R2-2-3": "Vanderbilt",
     "R2-2-4": "Wisconsin",
     "R2-3-1": "Louisville",
@@ -50,19 +50,15 @@
     "R2-4-4": "Stanford",
     "R3-1-1": "Nebraska",
     "R3-1-2": "Penn St.",
-    "R3-2-1": "Baylor",
     "R3-2-2": "Vanderbilt",
     "R3-3-1": "Louisville",
     "R3-3-2": "Illinois",
     "R3-4-1": "Pittsburgh",
     "R3-4-2": "Stanford",
     "R4-1-1": "Nebraska",
-    "R4-2-1": "Baylor",
     "R4-3-1": "Louisville",
     "R4-4-1": "Stanford",
-    "R5-1-1": "Nebraska",
-    "R5-2-1": "Stanford",
-    "R6-1-1": "Nebraska"
+    "R5-2-1": "Stanford"
   },
-  "updated_at": "2026-12-03T20:43:57.035709+00:00"
+  "updated_at": "2026-12-03T20:44:23.888088+00:00"
 }
