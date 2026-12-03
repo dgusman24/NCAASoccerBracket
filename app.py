@@ -7,6 +7,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 from html import escape
 import redemption
+import volleyball
 
 ROOT=Path(__file__).parent
 DATA=ROOT/'data'; DATA.mkdir(exist_ok=True)
@@ -17,7 +18,7 @@ EDITOR_MODE = os.environ.get('PICKEM_MODE', 'viewer').strip().lower() == 'editor
 ROUND=['First round','Second round','Third round','Quarterfinals','Semifinals','Championship']
 PEOPLE=['Jamie','Goga','Flaujae','Emma','Dom','Johnnie','Brycen','Jacie']
 NCAA={'Men':'https://www.ncaa.com/sports/soccer-men/d1','Women':'https://www.ncaa.com/sports/soccer-women/d1'}
-st.set_page_config(page_title='College Cup Pick’em 2026',page_icon='⚽',layout='wide')
+st.set_page_config(page_title='NCAA Bracket Challenge 2026',page_icon='🏆',layout='wide')
 # st.markdown('''<style>.stApp{background:#0c1525;color:#ffffff}[data-testid="stSidebar"]{background:#142239}.block-container{padding-top:1.5rem}h1,h2,h3{color:#f1f5f9!important}</style>''',unsafe_allow_html=True)
 
 st.markdown("""
@@ -535,7 +536,11 @@ def graphic(d, person):
                 )
 
 
-st.sidebar.title('⚽ College Cup Pick’em')
+st.sidebar.title('🏆 NCAA Bracket Challenge')
+sport=st.sidebar.radio('Sport',['Soccer','Women’s Volleyball'])
+if sport=='Women’s Volleyball':
+    volleyball.render(EDITOR_MODE, score_table, tournament_bracket, display_round, participants_for, game_map)
+    st.stop()
 gender=st.sidebar.radio('Tournament',['Men','Women'],horizontal=True)
 d=load(gender)
 pages=['Home','Leaderboard','Actual Bracket','Participant Picks','Submit Redemption Picks','Redemption Leaderboard','View Redemption Brackets']
