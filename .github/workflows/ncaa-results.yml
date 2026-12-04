@@ -1,4 +1,6 @@
+
 name: NCAA results sync
+
 on:
   workflow_dispatch:
     inputs:
@@ -8,32 +10,65 @@ on:
         default: false
   schedule:
     - cron: '7,22,37,52 * * * *'
+
 permissions:
   contents: write
+
 concurrency:
   group: ncaa-results
   cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
       - name: Check results
         env:
           WRITE: ${{ (github.event_name == 'schedule' && vars.NCAA_AUTO_WRITE == 'true') || (github.event_name == 'workflow_dispatch' && inputs.write) }}
         run: |
-          if [ "$WRITE" = true ]; then python sync_results.py --write; else python sync_results.py; fi
+          echo "Event: ${{ github.event_name }}"
+          echo "Write enabled: $WRITE"
+
+          if [ "$WRITE" = "true" ]; then
+            echo "Running in SAVE mode"
+            python -u sync_results.py --write | tee results.log
+          else
+            echo "Running in PREVIEW mode"
+            python -u sync_results.py | tee results.log
+          fi
+
+          echo "### NCAA Results" >> "$GITHUB_STEP_SUMMARY"
+          echo "Write enabled: $WRITE" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat results.log >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
       - name: Commit results
         run: |
           git add data/men.json data/women.json data/volleyball.json
-          if git diff --cached --quiet; then exit 0; fi
+          git diff --cached --stat
+
+          if git diff --cached --quiet; then
+            echo "No new results to commit."
+            echo "No new results to commit." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
           git commit -m 'Update verified NCAA results'
           git pull --rebase origin main
           git push origin main
+
+          echo "Results successfully pushed to GitHub."
+          echo "Results successfully pushed to GitHub." >> "$GITHUB_STEP_SUMMARY"
