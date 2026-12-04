@@ -18,7 +18,7 @@
       "region": "Nebraska",
       "team1": "Nebraska",
       "team2": "FDU",
-      "winner": "",
+      "winner": "Nebraska",
       "feeders": []
     },
     {
@@ -63,7 +63,7 @@
       "region": "Nebraska",
       "team1": "Missouri",
       "team2": "Hawaii",
-      "winner": "",
+      "winner": "Missouri",
       "feeders": []
     },
     {
@@ -153,7 +153,7 @@
       "region": "Kentucky",
       "team1": "Wisconsin",
       "team2": "New Hampshire",
-      "winner": "",
+      "winner": "Wisconsin",
       "feeders": []
     },
     {
@@ -162,7 +162,7 @@
       "region": "Louisville",
       "team1": "Louisville",
       "team2": "Southeast Mo. St.",
-      "winner": "",
+      "winner": "Louisville",
       "feeders": []
     },
     {
@@ -189,7 +189,7 @@
       "region": "Louisville",
       "team1": "Tennessee",
       "team2": "Winthrop",
-      "winner": "",
+      "winner": "Tennessee",
       "feeders": []
     },
     {
@@ -675,5 +675,5 @@
   ],
   "picks": {},
   "deadline": "2026-12-03T13:00:00-08:00",
-  "updated_at": "2026-12-04T01:25:27+00:00"
+  "updated_at": "2026-12-04T03:41:06+00:00"
 }
