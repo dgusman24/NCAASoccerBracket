@@ -198,7 +198,7 @@
       "region": "Louisville",
       "team1": "Arizona St.",
       "team2": "San Diego",
-      "winner": "",
+      "winner": "Arizona St.",
       "feeders": []
     },
     {
@@ -270,7 +270,7 @@
       "region": "Pittsburgh",
       "team1": "BYU",
       "team2": "Utah Tech",
-      "winner": "",
+      "winner": "BYU",
       "feeders": []
     },
     {
@@ -675,5 +675,5 @@
   ],
   "picks": {},
   "deadline": "2026-12-03T13:00:00-08:00",
-  "updated_at": "2026-12-04T03:41:06+00:00"
+  "updated_at": "2026-12-04T04:33:58+00:00"
 }
