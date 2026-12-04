@@ -14,11 +14,11 @@ def norm(s):
 def candidates(g, lookup):
     return [t for t in (g['team1'], g['team2']) if t] + [lookup[f]['winner'] for f in g['feeders'] if lookup[f]['winner']]
 
-def apply(d, records):
+def apply(d, records, min_round=4):
     lookup = {g['id']: g for g in d['games']}
     changes = []
     for g in sorted(d['games'], key=lambda g:g['round']):
-        if g['round'] < 4 or g['winner']: continue
+        if g['round'] < min_round or g['winner']: continue
         teams = candidates(g, lookup)
         if len(teams) != 2: continue
         matches = set()
@@ -40,16 +40,21 @@ def apply(d, records):
 def main():
     p=argparse.ArgumentParser(); p.add_argument('--write',action='store_true'); p.add_argument('--days',type=int,default=3); a=p.parse_args()
     today=datetime.now(ZoneInfo('America/New_York')).date()
-    for gender in ('men','women'):
+    failures=[]
+    for gender, sport, min_round in [('men','soccer-men',4), ('women','soccer-women',4), ('volleyball','volleyball-women',1)]:
         path=ROOT/'data'/f'{gender}.json'; d=json.loads(path.read_text()); year=d['year']; records=[]
         for n in range(a.days):
             day=today-timedelta(days=n)
-            if not date(year,11,28)<=day<=date(year,12,20): continue
-            url=f'https://ncaa-api.henrygd.me/scoreboard/soccer-{gender}/d1/{day:%Y/%m/%d}'
-            with urlopen(Request(url,headers={'User-Agent':'CollegeCupPickem/1.0'}),timeout=30) as r: payload=json.load(r)
-            records.extend(x['game'] for x in payload['games'])
+            if not date(year,11,28)<=day<=date(year,12,31): continue
+            url=f'https://ncaa-api.henrygd.me/scoreboard/{sport}/d1/{day:%Y/%m/%d}'
+            try:
+                with urlopen(Request(url,headers={'User-Agent':'CollegeCupPickem/1.0'}),timeout=30) as r: payload=json.load(r)
+                records.extend(x['game'] for x in payload['games'])
+            except (OSError, ValueError, KeyError) as e:
+                print(f'Fetch failed: {sport} {day}: {e}'); failures.append(url); continue
             import time; time.sleep(0.5)
-        changes=apply(d,records); print(gender,changes)
+        changes=apply(d,records,min_round); print(gender,changes)
         if changes and a.write:
             d['updated_at']=datetime.now(timezone.utc).isoformat(timespec='seconds'); path.write_text(json.dumps(d,indent=2,ensure_ascii=False)+'\n')
+    if failures: raise SystemExit('Some scoreboard requests failed; inspect logs before retrying.')
 if __name__=='__main__': main()

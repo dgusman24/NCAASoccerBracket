@@ -30,7 +30,7 @@ jobs:
           if [ "$WRITE" = true ]; then python sync_results.py --write; else python sync_results.py; fi
       - name: Commit results
         run: |
-          git add data/men.json data/women.json
+          git add data/men.json data/women.json data/volleyball.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
