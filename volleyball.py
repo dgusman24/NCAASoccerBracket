@@ -31,7 +31,7 @@ def merge(d,picks,r,new):
 
 def render(editor,score_table,bracket,table,participants_for,game_map):
     st.title('🏐 2026 Women’s Volleyball')
-    pages=['Submit Picks','Leaderboard','Actual Bracket','Participant Picks']
+    pages=['Leaderboard','Submit Picks','Actual Bracket','Participant Picks']
     if editor: pages+=['Admin / Enter Results','Deadline Settings']
     page=st.sidebar.radio('Navigate',pages,key='vb-page')
     try:
