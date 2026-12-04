@@ -27,7 +27,7 @@
       "region": "Nebraska",
       "team1": "Miami (FL)",
       "team2": "South Dakota St.",
-      "winner": "",
+      "winner": "Miami (FL)",
       "feeders": []
     },
     {
@@ -90,7 +90,7 @@
       "region": "Kentucky",
       "team1": "Kentucky",
       "team2": "Furman",
-      "winner": "",
+      "winner": "Kentucky",
       "feeders": []
     },
     {
@@ -99,7 +99,7 @@
       "region": "Kentucky",
       "team1": "Washington",
       "team2": "Toledo",
-      "winner": "",
+      "winner": "Washington",
       "feeders": []
     },
     {
@@ -144,7 +144,7 @@
       "region": "Kentucky",
       "team1": "Creighton",
       "team2": "Ball St.",
-      "winner": "",
+      "winner": "Creighton",
       "feeders": []
     },
     {
@@ -171,7 +171,7 @@
       "region": "Louisville",
       "team1": "Marquette",
       "team2": "Bowling Green",
-      "winner": "",
+      "winner": "Marquette",
       "feeders": []
     },
     {
@@ -180,7 +180,7 @@
       "region": "Louisville",
       "team1": "North Carolina",
       "team2": "Wright St.",
-      "winner": "",
+      "winner": "North Carolina",
       "feeders": []
     },
     {
@@ -207,7 +207,7 @@
       "region": "Louisville",
       "team1": "UCLA",
       "team2": "Colorado St.",
-      "winner": "",
+      "winner": "UCLA",
       "feeders": []
     },
     {
@@ -234,7 +234,7 @@
       "region": "Pittsburgh",
       "team1": "Pittsburgh",
       "team2": "Coppin St.",
-      "winner": "",
+      "winner": "Pittsburgh",
       "feeders": []
     },
     {
@@ -243,7 +243,7 @@
       "region": "Pittsburgh",
       "team1": "Michigan St.",
       "team2": "Dayton",
-      "winner": "",
+      "winner": "Michigan St.",
       "feeders": []
     },
     {
@@ -279,7 +279,7 @@
       "region": "Pittsburgh",
       "team1": "Texas A&M",
       "team2": "LMU (CA)",
-      "winner": "",
+      "winner": "Texas A&M",
       "feeders": []
     },
     {
@@ -674,5 +674,6 @@
     }
   ],
   "picks": {},
-  "deadline": "2026-12-03T13:00:00-08:00"
+  "deadline": "2026-12-03T13:00:00-08:00",
+  "updated_at": "2026-12-04T01:25:27+00:00"
 }
