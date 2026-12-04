@@ -54,7 +54,7 @@
       "region": "Nebraska",
       "team1": "Oregon",
       "team2": "Cal Poly",
-      "winner": "",
+      "winner": "Oregon",
       "feeders": []
     },
     {
@@ -675,5 +675,5 @@
   ],
   "picks": {},
   "deadline": "2026-12-03T13:00:00-08:00",
-  "updated_at": "2026-12-04T04:33:58+00:00"
+  "updated_at": "2026-12-04T05:22:45+00:00"
 }
