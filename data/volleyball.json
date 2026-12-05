@@ -474,7 +474,7 @@
       "region": "Pittsburgh",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "BYU",
       "feeders": [
         "R1-4-5",
         "R1-4-6"
@@ -675,5 +675,5 @@
   ],
   "picks": {},
   "deadline": "2026-12-03T13:00:00-08:00",
-  "updated_at": "2026-12-05T04:00:23+00:00"
+  "updated_at": "2026-12-05T05:00:23+00:00"
 }
