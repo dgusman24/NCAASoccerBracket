@@ -117,7 +117,7 @@
       "region": "Kentucky",
       "team1": "Purdue",
       "team2": "American",
-      "winner": "",
+      "winner": "Purdue",
       "feeders": []
     },
     {
@@ -126,7 +126,7 @@
       "region": "Kentucky",
       "team1": "Vanderbilt",
       "team2": "Belmont",
-      "winner": "",
+      "winner": "Vanderbilt",
       "feeders": []
     },
     {
@@ -225,7 +225,7 @@
       "region": "Louisville",
       "team1": "SMU",
       "team2": "UIW",
-      "winner": "",
+      "winner": "SMU",
       "feeders": []
     },
     {
@@ -261,7 +261,7 @@
       "region": "Pittsburgh",
       "team1": "Kansas",
       "team2": "Tulsa",
-      "winner": "",
+      "winner": "Kansas",
       "feeders": []
     },
     {
@@ -426,7 +426,7 @@
       "region": "Louisville",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "Arizona St.",
       "feeders": [
         "R1-3-5",
         "R1-3-6"
@@ -675,5 +675,5 @@
   ],
   "picks": {},
   "deadline": "2026-12-03T13:00:00-08:00",
-  "updated_at": "2026-12-05T02:30:27+00:00"
+  "updated_at": "2026-12-05T03:00:23+00:00"
 }
