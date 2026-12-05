@@ -330,7 +330,7 @@
       "region": "Nebraska",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "Oregon",
       "feeders": [
         "R1-1-5",
         "R1-1-6"
@@ -390,7 +390,7 @@
       "region": "Kentucky",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "Wisconsin",
       "feeders": [
         "R1-2-7",
         "R1-2-8"
@@ -675,5 +675,5 @@
   ],
   "picks": {},
   "deadline": "2026-12-03T13:00:00-08:00",
-  "updated_at": "2026-12-05T03:19:38+00:00"
+  "updated_at": "2026-12-05T04:00:23+00:00"
 }
