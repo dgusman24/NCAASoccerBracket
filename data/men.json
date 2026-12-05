@@ -458,7 +458,7 @@
       "region": "Quadrant 3",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "Oregon St.",
       "feeders": [
         "R3-3-1",
         "R3-3-2"
@@ -470,7 +470,7 @@
       "region": "Quadrant 4",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "SMU",
       "feeders": [
         "R3-4-1",
         "R3-4-2"
@@ -907,6 +907,6 @@
       "R5-2-1": "Washington"
     }
   },
-  "updated_at": "2026-12-01T03:58:29+00:00",
+  "updated_at": "2026-12-05T02:30:23+00:00",
   "champions_transcribed": true
 }
