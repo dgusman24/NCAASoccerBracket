@@ -36,7 +36,7 @@
       "region": "Nebraska",
       "team1": "Texas",
       "team2": "Pepperdine",
-      "winner": "",
+      "winner": "Texas",
       "feeders": []
     },
     {
@@ -72,7 +72,7 @@
       "region": "Nebraska",
       "team1": "Western Ky.",
       "team2": "Yale",
-      "winner": "",
+      "winner": "Yale",
       "feeders": []
     },
     {
@@ -108,7 +108,7 @@
       "region": "Kentucky",
       "team1": "Baylor",
       "team2": "Eastern Ky.",
-      "winner": "",
+      "winner": "Eastern Ky.",
       "feeders": []
     },
     {
@@ -135,7 +135,7 @@
       "region": "Kentucky",
       "team1": "Indiana",
       "team2": "Lipscomb",
-      "winner": "",
+      "winner": "Indiana",
       "feeders": []
     },
     {
@@ -675,5 +675,5 @@
   ],
   "picks": {},
   "deadline": "2026-12-03T13:00:00-08:00",
-  "updated_at": "2026-12-05T00:00:28+00:00"
+  "updated_at": "2026-12-05T00:30:23+00:00"
 }
