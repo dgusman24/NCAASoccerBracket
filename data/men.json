@@ -446,7 +446,7 @@
       "region": "Quadrant 2",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "Marshall",
       "feeders": [
         "R3-2-1",
         "R3-2-2"
@@ -907,6 +907,6 @@
       "R5-2-1": "Washington"
     }
   },
-  "updated_at": "2026-12-05T02:30:23+00:00",
+  "updated_at": "2026-12-06T02:30:22+00:00",
   "champions_transcribed": true
 }
