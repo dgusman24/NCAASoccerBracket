@@ -200,6 +200,74 @@ def score_table(d):
     ).reset_index(drop=True)
 
 
+def overall_score_table():
+    men = score_table(load('Men'))
+    women = score_table(load('Women'))
+
+    men = men.rename(columns={
+        'Points': "Men's Points",
+        'Points remaining': "Men's Remaining",
+        'Max possible score': "Men's Max",
+        'Correct': "Men's Correct"
+    })
+
+    women = women.rename(columns={
+        'Points': "Women's Points",
+        'Points remaining': "Women's Remaining",
+        'Max possible score': "Women's Max",
+        'Correct': "Women's Correct"
+    })
+
+    combined = men.merge(
+        women,
+        on='Participant',
+        how='outer'
+    ).fillna(0)
+
+    combined['Total Points'] = (
+        combined["Men's Points"] +
+        combined["Women's Points"]
+    )
+
+    combined['Points Remaining'] = (
+        combined["Men's Remaining"] +
+        combined["Women's Remaining"]
+    )
+
+    combined['Max Possible Score'] = (
+        combined["Men's Max"] +
+        combined["Women's Max"]
+    )
+
+    combined['Correct Picks'] = (
+        combined["Men's Correct"] +
+        combined["Women's Correct"]
+    )
+
+    combined = combined.sort_values(
+        ['Total Points', 'Correct Picks', 'Participant'],
+        ascending=[False, False, True]
+    ).reset_index(drop=True)
+
+    combined.insert(
+        0, 'Rank',
+        combined['Total Points'].rank(
+            method='min', ascending=False
+        ).astype(int)
+    )
+
+    return combined[[
+        'Rank',
+        'Participant',
+        "Men's Points",
+        "Women's Points",
+        'Total Points',
+        'Points Remaining',
+        'Max Possible Score',
+        'Correct Picks'
+    ]]
+
+
 def pdf_view(person,gender):
     path=PDFS/f'{person}_{gender.lower()}_bracket.pdf'
     if path.exists():
@@ -543,12 +611,59 @@ if sport=='Women’s Volleyball':
     st.stop()
 gender=st.sidebar.radio('Tournament',['Men','Women'],horizontal=True)
 d=load(gender)
-pages=['Home','Leaderboard','Actual Bracket','Participant Picks','Submit Redemption Picks','Redemption Leaderboard','View Redemption Brackets']
+pages=['Overall Leaderboard','Home','Leaderboard','Actual Bracket','Participant Picks','Submit Redemption Picks','Redemption Leaderboard','View Redemption Brackets']
 if EDITOR_MODE:
     pages.extend(['Admin / Enter Results','Redemption Settings'])
 page=st.sidebar.radio('Navigate',pages)
 st.sidebar.caption('2026 NCAA Division I Soccer · ' + ('Local editor' if EDITOR_MODE else 'Original brackets read-only'))
-if page=='Home':
+
+if page=='Overall Leaderboard':
+    st.title('🏆 Overall Soccer Leaderboard')
+    st.caption('Combined Men’s and Women’s NCAA Soccer Bracket Challenge')
+
+    overall = overall_score_table()
+
+    if not overall.empty:
+        leader = overall.iloc[0]
+
+        a, b, c = st.columns(3)
+
+        a.metric(
+            'Current Leader',
+            leader['Participant']
+        )
+
+        b.metric(
+            'Leading Score',
+            int(leader['Total Points'])
+        )
+
+        c.metric(
+            'Highest Possible Score',
+            int(overall['Max Possible Score'].max())
+        )
+
+    st.subheader('Combined Standings')
+
+    st.dataframe(
+        overall.style.format(precision=0).set_properties(
+            subset=['Total Points'],
+            **{
+                'color': '#19bb91',
+                'font-weight': 'bold'
+            }
+        ),
+        hide_index=True,
+        use_container_width=True
+    )
+
+    st.caption(
+        'Total points combine both original soccer brackets. '
+        'Maximum possible scores include earned points '
+        'and all remaining achievable points.'
+    )
+
+elif page=='Home':
     st.title('⚽ 2026 College Cup Pick’em')
     st.subheader(f'{gender}’s Tournament')
     a,b,c=st.columns(3)
