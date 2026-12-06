@@ -434,7 +434,7 @@
       "region": "Quadrant 1",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "Cornell",
       "feeders": [
         "R3-1-1",
         "R3-1-2"
@@ -907,6 +907,6 @@
       "R5-2-1": "Washington"
     }
   },
-  "updated_at": "2026-12-06T02:30:22+00:00",
+  "updated_at": "2026-12-06T03:30:17+00:00",
   "champions_transcribed": true
 }
