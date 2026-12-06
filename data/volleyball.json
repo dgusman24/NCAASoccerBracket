@@ -342,7 +342,7 @@
       "region": "Nebraska",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "Penn St.",
       "feeders": [
         "R1-1-7",
         "R1-1-8"
@@ -675,5 +675,5 @@
   ],
   "picks": {},
   "deadline": "2026-12-03T13:00:00-08:00",
-  "updated_at": "2026-12-06T00:30:19+00:00"
+  "updated_at": "2026-12-06T01:00:24+00:00"
 }
