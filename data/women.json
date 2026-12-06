@@ -618,7 +618,7 @@
       "region": "Quadrant 3",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "Vanderbilt",
       "feeders": [
         "R3-3-1",
         "R3-3-2"
@@ -1195,6 +1195,6 @@
       "R5-2-1": "Colorado"
     }
   },
-  "updated_at": "2026-12-05T21:30:18+00:00",
+  "updated_at": "2026-12-06T00:06:08+00:00",
   "champions_transcribed": true
 }
