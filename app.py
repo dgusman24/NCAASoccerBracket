@@ -8,6 +8,7 @@ import streamlit.components.v1 as components
 from html import escape
 import redemption
 import volleyball
+import scenarios
 
 ROOT=Path(__file__).parent
 DATA=ROOT/'data'; DATA.mkdir(exist_ok=True)
@@ -611,10 +612,23 @@ if sport=='Women’s Volleyball':
     st.stop()
 gender=st.sidebar.radio('Tournament',['Men','Women'],horizontal=True)
 d=load(gender)
-pages=['Overall Leaderboard','Home','Leaderboard','Actual Bracket','Participant Picks','Submit Redemption Picks','Redemption Leaderboard','View Redemption Brackets']
+pages=['Overall Leaderboard','Home','Leaderboard','Actual Bracket','Participant Picks']
+redemption_pages=['Submit Redemption Picks','Redemption Leaderboard','View Redemption Brackets']
 if EDITOR_MODE:
-    pages.extend(['Admin / Enter Results','Redemption Settings'])
-page=st.sidebar.radio('Navigate',pages)
+    pages.append('Admin / Enter Results')
+    redemption_pages.append('Redemption Settings')
+if 'soccer_page' not in st.session_state:
+    st.session_state.soccer_page='Overall Leaderboard'
+def choose_soccer_page(key):
+    st.session_state.soccer_page=st.session_state[key]
+    other='redemption_nav' if key=='original_nav' else 'original_nav'
+    st.session_state[other]=None
+st.sidebar.markdown('### Original Brackets')
+st.sidebar.radio('Original navigation',pages,index=pages.index(st.session_state.soccer_page) if st.session_state.soccer_page in pages else None,key='original_nav',on_change=choose_soccer_page,args=('original_nav',),label_visibility='collapsed')
+st.sidebar.divider()
+st.sidebar.markdown('### Redemption')
+st.sidebar.radio('Redemption navigation',redemption_pages,index=redemption_pages.index(st.session_state.soccer_page) if st.session_state.soccer_page in redemption_pages else None,key='redemption_nav',on_change=choose_soccer_page,args=('redemption_nav',),label_visibility='collapsed')
+page=st.session_state.soccer_page
 st.sidebar.caption('2026 NCAA Division I Soccer · ' + ('Local editor' if EDITOR_MODE else 'Original brackets read-only'))
 
 if page=='Overall Leaderboard':
@@ -663,6 +677,8 @@ if page=='Overall Leaderboard':
         'and all remaining achievable points.'
     )
 
+    scenarios.render([load('Men'), load('Women')], 'overall')
+
 elif page=='Home':
     st.title('⚽ 2026 College Cup Pick’em')
     st.subheader(f'{gender}’s Tournament')
@@ -680,6 +696,8 @@ elif page=='Leaderboard':
     st.dataframe(board,hide_index=True,use_container_width=True)
     st.bar_chart(board.set_index('Participant')['Points'])
     st.caption('A pick earns points only when the corresponding actual game has a recorded winner. Missing picks earn zero until entered.')
+
+    scenarios.render([d], gender)
 
 elif page == 'Actual Bracket':
     st.title(f'🌐 {gender}’s Actual Bracket')
