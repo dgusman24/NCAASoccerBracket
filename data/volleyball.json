@@ -582,7 +582,7 @@
       "region": "Pittsburgh",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "Florida",
       "feeders": [
         "R2-4-3",
         "R2-4-4"
@@ -675,5 +675,5 @@
   ],
   "picks": {},
   "deadline": "2026-12-03T13:00:00-08:00",
-  "updated_at": "2026-12-11T02:00:29+00:00"
+  "updated_at": "2026-12-11T04:30:24+00:00"
 }

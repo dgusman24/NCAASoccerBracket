@@ -642,7 +642,7 @@
       "region": "Final Four",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "Duke",
       "feeders": [
         "R4-1-1",
         "R4-2-1"
@@ -1195,6 +1195,6 @@
       "R5-2-1": "Colorado"
     }
   },
-  "updated_at": "2026-12-11T01:30:22+00:00",
+  "updated_at": "2026-12-11T04:30:22+00:00",
   "champions_transcribed": true
 }
