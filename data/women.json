@@ -654,7 +654,7 @@
       "region": "Final Four",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "Vanderbilt",
       "feeders": [
         "R4-3-1",
         "R4-4-1"
@@ -1195,6 +1195,6 @@
       "R5-2-1": "Colorado"
     }
   },
-  "updated_at": "2026-12-06T02:30:24+00:00",
+  "updated_at": "2026-12-11T01:30:22+00:00",
   "champions_transcribed": true
 }
