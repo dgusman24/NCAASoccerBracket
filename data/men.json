@@ -506,7 +506,7 @@
       "region": "Final Four",
       "team1": "",
       "team2": "",
-      "winner": "",
+      "winner": "Oregon St.",
       "feeders": [
         "R5-1-1",
         "R5-2-1"
@@ -907,6 +907,6 @@
       "R5-2-1": "Washington"
     }
   },
-  "updated_at": "2026-12-12T05:30:19+00:00",
+  "updated_at": "2026-12-15T02:30:23+00:00",
   "champions_transcribed": true
 }
